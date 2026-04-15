@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loan-eligibility-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: loan-eligibility
+  template:
+    metadata:
+      labels:
+        app: loan-eligibility
+    spec:
+      containers:
+      - name: loan-eligibility
+        image: melbinalex/loan-eligibility-system:latest
+        ports:
+        - containerPort: 8080
+        livenessProbe:
+          httpGet:
+            path: /api/loan/eligible
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/loan/eligible
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: "prod"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loan-eligibility-service
+spec:
+  selector:
+    app: loan-eligibility
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: LoadBalancer
