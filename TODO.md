@@ -16,4 +16,4 @@
 - [x] 12. Create README.md
 - [x] 13. Verify build: mvn clean install
 - [x] 14. Git init, add/commit
-- [ ] 15. Create GitHub repo and push
+- [x] 15. Create GitHub repo and push
