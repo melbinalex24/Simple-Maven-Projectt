@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE_NAME = 'loan-eligibility-system'
-        DOCKER_HUB_USER = 'melbinalex'
+        DOCKER_HUB_USER = 'melbinalex24'
         APP_VERSION = 'latest'
         KUBECONFIG = '/path/to/kubeconfig' // Update for prod
     }
@@ -17,25 +17,25 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'mvn test'
+                sh 'cd loan-eligibility-system && mvn test'
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'loan-eligibility-system/target/surefire-reports/*.xml'
                 }
             }
         }
 
         stage('Build') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                sh 'cd loan-eligibility-system && mvn clean package -DskipTests'
             }
         }
 
         stage('Build Docker') {
             steps {
                 script {
-                    dockerImage = docker.build("${DOCKER_HUB_USER}/${DOCKER_IMAGE_NAME}:${APP_VERSION}")
+                    dockerImage = docker.build("${DOCKER_HUB_USER}/${DOCKER_IMAGE_NAME}:${APP_VERSION}", "loan-eligibility-system")
                 }
             }
         }
@@ -52,7 +52,7 @@ pipeline {
 
         stage('Deploy K8s') {
             steps {
-                sh 'kubectl apply -f k8s-deployment.yaml'
+                sh 'cd loan-eligibility-system && kubectl apply -f k8s-deployment.yaml'
             }
         }
     }
